@@ -241,6 +241,7 @@ export class GithubApi {
   async createTeam(owner: string, teamSlug: string): Promise<void> {
     await this.axios.post(`/orgs/${owner}/teams`, {
       name: teamSlug,
+      privacy: 'secret',
     });
   }
 }
