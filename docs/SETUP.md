@@ -88,7 +88,7 @@ With this, you should be able to run the `repo-creation` and `repo-doctor` workf
 
 ### Wrapping up
 
-- We highly recommend having a team within your organization called `all`, including all of your organization's members. This is necessary to make private repos (remember this tool creates private repositories only, they still have to be made public manually) accessible by default to everybody in the org. The default config will grant the group `pull` rights to repos it creates.
+- We highly recommend having a team within your organization called `all`, including all of your organization's members. This tool creates private repositories only, and the `all` team is necessary to make private repos accessible by default to everybody in the org. The default config will grant the group `pull` rights to the created repositories.
 - Similarly, feel free to modify `src/config/default.ts` to assign the permissions you want to newly created repositories. Any team not already present in the organization will be created (with `secret` visibility).
 
 > [!NOTE]  
