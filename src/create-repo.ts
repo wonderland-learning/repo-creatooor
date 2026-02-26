@@ -23,7 +23,7 @@ const createRepo = async () => {
   notifyDiscord(discordWebhook, `${admin} triggered repo creation: **${owner}/${repo}** 📦 `);
 
   try {
-    if (template != '') {
+    if (template !== '') {
       await repoUtils.createRepoFromTemplate(owner, repo, template);
       console.log('Waiting for repo to be created...');
       await new Promise((f) => setTimeout(f, 5000));
@@ -34,26 +34,26 @@ const createRepo = async () => {
     // Check or create main branch
     await repoUtils.checkBranchExistsOrCreate(owner, repo, 'main');
 
-    if (projectCode != '') {
-      if (linearOrg == '') {
+    if (projectCode !== '') {
+      if (linearOrg === '') {
         throw new Error('You must configure a Linear org in order to link the repo to a Linear project code');
       }
       await repoUtils.addAutolink(owner, repo, linearOrg, projectCode);
       await repoUtils.addPrTemplate(owner, repo, projectCode);
     }
     await repoUtils.addCollaborator(owner, repo, admin, 'admin');
-    Object.entries(defaultTeamRepoPermissionsConfig()).forEach(async ([key, value]) => {
+    for (const [key, value] of Object.entries(defaultTeamRepoPermissionsConfig())) {
       try {
         await repoUtils.addTeamAccess(owner, repo, key, value);
       } catch (error: any) {
         // if the error is not related to the team not existing, throw it back
-        if (error.response.status != 404) throw error;
+        if (error.response?.status !== 404) throw error;
         // otherwise, create the team and try again
         console.log(`team ${key} does not exist, creating it`);
         await githubApi.createTeam(owner, key);
         await repoUtils.addTeamAccess(owner, repo, key, value);
       }
-    });
+    }
     await repoUtils.checkBranchExistsOrCreate(owner, repo, 'dev', 'main');
     await repoUtils.updateRepo(owner, repo, '');
     await repoUtils.updateBranchProtection(owner, repo, 'main', true);
