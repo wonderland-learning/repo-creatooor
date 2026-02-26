@@ -1,6 +1,6 @@
 import { GithubApi } from './api/github-api';
 import { notifyDiscord } from './utils/discord';
-import { getEnvVariable } from './utils/env';
+import { getEnvVariable, getEnvVariableOrEmpty } from './utils/env';
 import { RepoCheckers } from './utils/repo-checkers';
 import { RepoUtils } from './utils/repo-utils';
 
@@ -13,7 +13,7 @@ import { RepoUtils } from './utils/repo-utils';
   const repoUtils = new RepoUtils(githubApi);
   const repo = getEnvVariable('GH_REPO_NAME');
   const trigger = getEnvVariable('GH_USER_CREATOR');
-  const discordWebhook = getEnvVariable('DISCORD_WEBHOOK');
+  const discordWebhook = getEnvVariableOrEmpty('DISCORD_WEBHOOK');
 
   let discordNotifications = [];
 
