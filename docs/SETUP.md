@@ -2,7 +2,7 @@
 
 ## Preconditions
 
-- GitHub Teams: a necessary condition since branch protection rules, one of the most important features for this tool to enforce, are not available on private repositories without it, and this tool creates private repositories. This is the cheaper of the two available paid plans for an organization (the other being Enterprise, which is not necessary).
+- GitHub Teams: a necessary condition since this tool creates private repositories. This is the cheaper of the two available paid plans for an organization (the other being Enterprise, which is not necessary). Branch protection is now managed via organization rulesets rather than per-repository rules.
 
 ## Steps
 
@@ -98,5 +98,4 @@ With this, you should be able to run the `repo-creation` and `repo-doctor` workf
 
 ## Troubleshooting guide
 
-- `403` error code on calling `/repos/${org}/${repo}/branches/${branch}/protection`: your organization does not have a GitHub Teams subscription.
 - `403` error code with message `Resource not accessible by integration`, when calling `/repos/${org}/${repo}/branches`: The GitHub App lacks the `Contents` Repository permissions

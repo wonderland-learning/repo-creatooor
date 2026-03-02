@@ -1,6 +1,6 @@
 import { GithubApi } from '../api/github-api';
-import { defaultBranchProtectionConfig, defaultRepoCreateConfig } from '../config/default';
-import { RepoPayload, UpdateBranchProtectionPayload } from '../types/github';
+import { defaultRepoCreateConfig } from '../config/default';
+import { RepoPayload } from '../types/github';
 
 export type Assertion = { condition: boolean; message: string };
 
@@ -113,165 +113,14 @@ export class RepoCheckers {
     return repoAssertions;
   }
 
-  async getBranchAssertions(branchName: string): Promise<Assertion[]> {
-    const branchAssertions: Assertion[] = [];
-    this.log('.........................................................');
-    this.log(`Running checks for branch ${branchName}...`);
-
-    const branches = await this.githubApi.listBranches(this.owner, this.repo);
-
-    this.log(`Checking branch ${branchName} exists...`);
-    if (!branches.find((b) => b.name == branchName)) {
-      branchAssertions.push({ condition: false, message: `Branch ${branchName} does not exist` });
-      return branchAssertions;
-    }
-
-    this.log(`Checking branch protection for ${branchName}...`);
-    const branch = await this.githubApi.getBranch(this.owner, this.repo, branchName);
-
-    if (!branch.protected) {
-      branchAssertions.push({ condition: false, message: `Branch ${branchName} is not protected` });
-      return branchAssertions;
-    }
-
-    const branchData = await this.githubApi.getBranchProtection(this.owner, this.repo, branchName);
-
-    const config: UpdateBranchProtectionPayload = defaultBranchProtectionConfig(branchName == 'main');
-
-    this.log(`Checking required reviews count is ${config.required_pull_request_reviews?.required_approving_review_count}`);
-    branchAssertions.push({
-      condition:
-        branchData.required_pull_request_reviews?.required_approving_review_count ==
-        config.required_pull_request_reviews?.required_approving_review_count,
-      message: `Repo ${this.repo} does not have required reviews count of ${config.required_pull_request_reviews?.required_approving_review_count} for ${branchName} branch`,
-    });
-
-    this.log(`Checking require code owner reviews is ${config.required_pull_request_reviews?.require_code_owner_reviews}...`);
-    branchAssertions.push({
-      condition:
-        branchData.required_pull_request_reviews?.require_code_owner_reviews == config.required_pull_request_reviews?.require_code_owner_reviews,
-      message: `Repo ${this.repo} require code owner reviews is not ${config.required_pull_request_reviews?.require_code_owner_reviews} for ${branchName} branch`,
-    });
-
-    this.log(`Checking require last push approval is ${config.required_pull_request_reviews?.require_last_push_approval}...`);
-    branchAssertions.push({
-      condition:
-        branchData.required_pull_request_reviews?.require_last_push_approval == config.required_pull_request_reviews?.require_last_push_approval,
-      message: `Repo ${this.repo} require last push approval is not ${config.required_pull_request_reviews?.require_last_push_approval} for ${branchName} branch`,
-    });
-
-    this.log(`Checking dismiss stale reviews is ${config.required_pull_request_reviews?.dismiss_stale_reviews}...`);
-    branchAssertions.push({
-      condition: branchData.required_pull_request_reviews?.dismiss_stale_reviews == config.required_pull_request_reviews?.dismiss_stale_reviews,
-      message: `Repo ${this.repo} dismiss stale reviews is not ${config.required_pull_request_reviews?.dismiss_stale_reviews} for ${branchName} branch`,
-    });
-
-    this.log(`Checking enforce_admins is ${config.enforce_admins}...`);
-    branchAssertions.push({
-      condition: branchData.enforce_admins.enabled == config.enforce_admins,
-      message: `Repo ${this.repo} enforce_admins is not ${config.enforce_admins} for ${branchName} branch`,
-    });
-
-    this.log(`Checking require status checks is ${config.required_status_checks?.strict}...`);
-    branchAssertions.push({
-      condition: branchData.required_status_checks?.strict == config.required_status_checks?.strict,
-      message: `Repo ${this.repo} require status checks is not ${config.required_status_checks?.strict} for ${branchName} branch`,
-    });
-
-    this.log(`Checking restrict push access is ${config.restrictions}...`);
-    branchAssertions.push({
-      condition: branchData.restrictions == config.restrictions,
-      message: `Repo ${this.repo} restrict push access is not ${config.restrictions} for ${branchName} branch`,
-    });
-
-    this.log(`Checking allow force pushes is ${config.allow_force_pushes}...`);
-    branchAssertions.push({
-      condition: branchData.allow_force_pushes.enabled == config.allow_force_pushes,
-      message: `Repo ${this.repo} allow force pushes is not ${config.allow_force_pushes} for ${branchName} branch`,
-    });
-
-    this.log(`Checking allow deletions is ${config.allow_deletions}...`);
-    branchAssertions.push({
-      condition: branchData.allow_deletions.enabled == config.allow_deletions,
-      message: `Repo ${this.repo} allow deletions is not ${config.allow_deletions} for ${branchName} branch`,
-    });
-
-    this.log(`Checking lock branch is ${config.lock_branch}...`);
-    branchAssertions.push({
-      condition: branchData.lock_branch.enabled == config.lock_branch,
-      message: `Repo ${this.repo} lock branch is not ${config.lock_branch} for ${branchName} branch`,
-    });
-
-    this.log(`Checking commit signature protection is enabled...`);
-    const signatureProtection = await this.githubApi.getCommitSignatureProtection(this.owner, this.repo, branchName);
-
-    branchAssertions.push({
-      condition: signatureProtection.enabled == true,
-      message: `Repo ${this.repo} does not have commit signature protection enabled for ${branchName} branch`,
-    });
-
-    return branchAssertions;
-  }
-
-  async getPublicRepoBranchAssertions(branchName: string): Promise<Assertion[]> {
-    const branchAssertions: Assertion[] = [];
-
-    this.log('.........................................................');
-    this.log(`Running checks for branch ${branchName}...`);
-
-    const branches = await this.githubApi.listBranches(this.owner, this.repo);
-
-    this.log(`Checking branch ${branchName} exists...`);
-    if (!branches.find((b) => b.name == branchName)) {
-      branchAssertions.push({ condition: false, message: `Branch ${branchName} does not exist` });
-      return branchAssertions;
-    }
-
-    this.log(`Checking branch protection for ${branchName}...`);
-    const branch = await this.githubApi.getBranch(this.owner, this.repo, branchName);
-
-    if (!branch.protected) {
-      branchAssertions.push({ condition: false, message: `Branch ${branchName} is not protected` });
-      return branchAssertions;
-    }
-
-    const branchData = await this.githubApi.getBranchProtection(this.owner, this.repo, branchName);
-    branchAssertions.push({ condition: !branchData.lock_branch.enabled, message: `Branch ${branchName} should not be locked` });
-
-    return branchAssertions;
-  }
-
   async runPostCreationChecks(fail: boolean = true) {
     this.log('Running checks');
-    const assertions: Assertion[] = [
-      ...(await this.getRepoAssertions()),
-      ...(await this.getBranchAssertions('main')),
-      ...(await this.getBranchAssertions('dev')),
-    ];
+    const assertions: Assertion[] = await this.getRepoAssertions();
     this.assertAll(assertions, fail);
     this.log('All checks passed!');
   }
 
   async runAllReposHealthChecks(): Promise<Assertion[]> {
-    let assertions: Assertion[] = [];
-
-    const repoData = await this.githubApi.getRepository(this.owner, this.repo);
-
-    if (repoData.private == false) {
-      const branches = await this.githubApi.listBranches(this.owner, this.repo);
-      for (const branch of branches) {
-        if (branch.name == 'main' || branch.name == 'dev') {
-          assertions.push(...(await this.getPublicRepoBranchAssertions(branch.name)));
-        }
-      }
-    } else {
-      assertions = [
-        ...(await this.getRepoAssertions(false)),
-        ...(await this.getBranchAssertions('main')),
-        ...(await this.getBranchAssertions('dev')),
-      ];
-    }
-
-    return assertions;
+    return this.getRepoAssertions(false);
   }
 }

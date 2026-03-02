@@ -48,7 +48,7 @@ export type UpdateRepoPayload = {
   has_issues: boolean;
   has_projects: boolean;
   has_wiki: boolean;
-  default_branch: string;
+  default_branch?: string;
   has_downloads: boolean;
   allow_squash_merge: boolean;
   allow_merge_commit: boolean;
@@ -169,88 +169,6 @@ export type RepoResponse = {
   subscribers_count: number;
 };
 
-export type UpdateBranchProtectionPayload = {
-  required_status_checks?: {
-    strict: boolean;
-    contexts: string[];
-  };
-  enforce_admins: boolean;
-  required_pull_request_reviews?: {
-    dismiss_stale_reviews: boolean;
-    require_code_owner_reviews: boolean;
-    required_approving_review_count: number;
-    require_last_push_approval: boolean;
-  };
-  restrictions: null;
-  allow_force_pushes: boolean;
-  allow_deletions: boolean;
-  lock_branch: boolean;
-};
-
-export type BranchProtectionResponse = {
-  url: string;
-  required_status_checks?: {
-    url: string;
-    strict: boolean;
-    contexts: string[];
-    contexts_url: string;
-    checks: {
-      context: string;
-      app_id: null | number;
-    }[];
-  };
-  restrictions: {
-    url: string;
-    users_url: string;
-    teams_url: string;
-    apps_url: string;
-    users: any[];
-    teams: any[];
-    apps: any[];
-  };
-  required_pull_request_reviews?: {
-    url: string;
-    dismiss_stale_reviews: boolean;
-    require_code_owner_reviews: boolean;
-    require_last_push_approval: boolean;
-    required_approving_review_count: number;
-  };
-  required_signatures: {
-    url: string;
-    enabled: boolean;
-  };
-  enforce_admins: {
-    url: string;
-    enabled: boolean;
-  };
-  required_linear_history: {
-    enabled: boolean;
-  };
-  allow_force_pushes: {
-    enabled: boolean;
-  };
-  allow_deletions: {
-    enabled: boolean;
-  };
-  block_creations: {
-    enabled: boolean;
-  };
-  required_conversation_resolution: {
-    enabled: boolean;
-  };
-  lock_branch: {
-    enabled: boolean;
-  };
-  allow_fork_syncing: {
-    enabled: boolean;
-  };
-};
-
-export type RequireSignatureResponse = {
-  url: string;
-  enabled: boolean;
-};
-
 export type CreateRepoFromTemplatePayload = {
   owner: string;
   name: string;
@@ -335,15 +253,6 @@ export type Repo = {
   name: string;
   full_name: string;
   visibility: string;
-};
-
-export type BranchResponse = {
-  name: string;
-  commit: {
-    sha: string;
-    url: string;
-  };
-  protected: boolean;
 };
 
 export type AccessPermission = 'pull' | 'push' | 'admin' | 'maintain' | 'triage';

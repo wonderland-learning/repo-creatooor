@@ -5,9 +5,6 @@ import {
   CreateRefPayload,
   RepoPayload,
   RepoResponse,
-  UpdateBranchProtectionPayload,
-  BranchProtectionResponse,
-  RequireSignatureResponse,
   CreateRepoFromTemplatePayload,
   CreateRepoFromTemplateResponse,
   ListBranchesResponse,
@@ -16,7 +13,6 @@ import {
   GetRepositoryResponse,
   CollaboratorsResponse,
   Repo,
-  BranchResponse,
   UpdateRepoPayload,
   AccessPermission,
   CollaboratorAffiliation,
@@ -66,21 +62,15 @@ export class GithubApi {
   }
 
   async updateRepo(owner: string, repo: string, updateRepoPayload: UpdateRepoPayload): Promise<RepoResponse> {
-    const { data } = await this.axios.patch<RepoResponse>(`/repos/${owner}/${repo}`, updateRepoPayload);
-    return data;
-  }
-
-  async updateBranchProtection(
-    owner: string,
-    repo: string,
-    branch: string,
-    updateBranchProtectionPayload: UpdateBranchProtectionPayload,
-  ): Promise<BranchProtectionResponse> {
-    const { data } = await this.axios.put<BranchProtectionResponse>(
-      `/repos/${owner}/${repo}/branches/${branch}/protection`,
-      updateBranchProtectionPayload,
-    );
-    return data;
+    try {
+      const { data } = await this.axios.patch<RepoResponse>(`/repos/${owner}/${repo}`, updateRepoPayload);
+      return data;
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error) && error.response?.data) {
+        console.error('Update repo error details:', JSON.stringify(error.response.data, null, 2));
+      }
+      throw error;
+    }
   }
 
   async getRef(owner: string, repo: string, ref: string): Promise<GetRefResponse> {
@@ -90,14 +80,6 @@ export class GithubApi {
 
   async createRef(owner: string, repo: string, createRefPayload: CreateRefPayload): Promise<GetRefResponse> {
     const { data } = await this.axios.post<GetRefResponse>(`/repos/${owner}/${repo}/git/refs`, createRefPayload);
-    return data;
-  }
-
-  async requireSignature(owner: string, repo: string, branch: string): Promise<RequireSignatureResponse> {
-    const { data } = await this.axios.post<RequireSignatureResponse>(
-      `/repos/${owner}/${repo}/branches/${branch}/protection/required_signatures`,
-      {},
-    );
     return data;
   }
 
@@ -166,21 +148,6 @@ export class GithubApi {
 
   async deleteRepository(owner: string, repo: string): Promise<void> {
     const { data } = await this.axios.delete(`/repos/${owner}/${repo}`);
-    return data;
-  }
-
-  async getBranch(owner: string, repo: string, branch: string): Promise<BranchResponse> {
-    const { data } = await this.axios.get<BranchResponse>(`/repos/${owner}/${repo}/branches/${branch}`);
-    return data;
-  }
-
-  async getBranchProtection(owner: string, repo: string, branch: string): Promise<BranchProtectionResponse> {
-    const { data } = await this.axios.get<BranchProtectionResponse>(`/repos/${owner}/${repo}/branches/${branch}/protection`);
-    return data;
-  }
-
-  async getCommitSignatureProtection(owner: string, repo: string, branch: string): Promise<RequireSignatureResponse> {
-    const { data } = await this.axios.get<RequireSignatureResponse>(`/repos/${owner}/${repo}/branches/${branch}/protection/required_signatures`);
     return data;
   }
 

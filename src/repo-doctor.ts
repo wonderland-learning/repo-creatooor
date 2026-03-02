@@ -37,29 +37,12 @@ import { RepoUtils } from './utils/repo-utils';
       console.info(message);
       discordNotifications.push(message);
 
-      const repoData = await githubApi.getRepository(owner, repo);
-      // Check if the repo is public
-      if (repoData.private == false || repoData.visibility == 'public') {
-        const branches = await githubApi.listBranches(owner, repo);
-        branches.forEach(async (branch) => {
-          if (branch.name == 'main' || branch.name == 'dev') {
-            await repoUtils.updatePublicBranchProtection(owner, repo, branch.name);
-          }
-        });
-      } else {
-        // Check or create main branch
-        await repoUtils.checkBranchExistsOrCreate(owner, repo, 'main');
+      // Ensure both dev and main branches exist
+      await repoUtils.checkBranchExistsOrCreate(owner, repo, 'dev');
+      await repoUtils.checkBranchExistsOrCreate(owner, repo, 'main', 'dev');
 
-        // Check or create dev branch
-        await repoUtils.checkBranchExistsOrCreate(owner, repo, 'dev', 'main');
-
-        // Apply the security settings
-        await repoUtils.updateRepo(owner, repo, '');
-        await repoUtils.updateBranchProtection(owner, repo, 'main', true);
-        await repoUtils.requireSignature(owner, repo, 'main');
-        await repoUtils.updateBranchProtection(owner, repo, 'dev', false);
-        await repoUtils.requireSignature(owner, repo, 'dev');
-      }
+      // Apply the repo settings
+      await repoUtils.updateRepo(owner, repo, '');
 
       const issuesAfterFix = (await checkers.runAllReposHealthChecks()).filter((assertion) => assertion.condition == false);
 

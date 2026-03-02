@@ -11,7 +11,7 @@ export const defaultRepoCreateConfig = (owner: string, name: string, description
   has_issues: false,
   has_projects: false,
   has_wiki: false,
-  default_branch: 'main',
+  default_branch: 'dev',
   auto_init: true,
   has_downloads: false,
   is_template: false,
@@ -29,46 +29,10 @@ export const defaultRepoCreateConfig = (owner: string, name: string, description
   merge_commit_message: 'PR_BODY',
 });
 
-export const defaultRepoUpdateConfig = (owner: string, name: string, description: string) => ({
-  ...defaultRepoCreateConfig(owner, name, description),
-  default_branch: 'dev',
-});
-
-export const defaultBranchProtectionConfig = (isMainBranch: boolean) => ({
-  required_status_checks: {
-    strict: true,
-    contexts: [],
-  },
-  required_pull_request_reviews: {
-    dismiss_stale_reviews: true,
-    require_code_owner_reviews: false,
-    required_approving_review_count: isMainBranch ? 2 : 1,
-    require_last_push_approval: true,
-  },
-  enforce_admins: true,
-  restrictions: null,
-  allow_force_pushes: false,
-  allow_deletions: false,
-  lock_branch: false,
-});
-
-export const defaultBranchProtectionPublicConfig = () => ({
-  required_status_checks: {
-    strict: true,
-    contexts: [],
-  },
-  required_pull_request_reviews: {
-    dismiss_stale_reviews: true,
-    require_code_owner_reviews: false,
-    required_approving_review_count: 2,
-    require_last_push_approval: true,
-  },
-  enforce_admins: true,
-  restrictions: null,
-  allow_force_pushes: false,
-  allow_deletions: false,
-  lock_branch: false,
-});
+export const defaultRepoUpdateConfig = (owner: string, name: string, description: string) => {
+  const { default_branch: _, ...rest } = defaultRepoCreateConfig(owner, name, description);
+  return rest;
+};
 
 export const defaultCreateRepoFromTemplateConfig = (owner: string, repo: string) => ({
   owner: owner,

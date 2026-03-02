@@ -1,14 +1,7 @@
 import { GithubApi } from '../api/github-api';
-import {
-  defaultBranchProtectionConfig,
-  defaultBranchProtectionPublicConfig,
-  defaultCreateRepoFromTemplateConfig,
-  defaultRepoCreateConfig,
-  defaultRepoUpdateConfig,
-} from '../config/default';
+import { defaultCreateRepoFromTemplateConfig, defaultRepoCreateConfig, defaultRepoUpdateConfig } from '../config/default';
 import {
   RepoPayload,
-  UpdateBranchProtectionPayload,
   CreateRefPayload,
   CreateRepoFromTemplatePayload,
   ListBranchesResponse,
@@ -37,20 +30,6 @@ export class RepoUtils {
 
     const data = await this.githubApi.updateRepo(owner, repoName, updateRepoPayload);
     console.log(`Repo ${data.name} updated!`);
-  }
-
-  async updateBranchProtection(owner: string, repoName: string, branchName: string, isMainBranch: boolean): Promise<void> {
-    console.log('Updating branch protection...');
-    const updateBranchProtectionPayload: UpdateBranchProtectionPayload = defaultBranchProtectionConfig(isMainBranch);
-    await this.githubApi.updateBranchProtection(owner, repoName, branchName, updateBranchProtectionPayload);
-    console.log(`Branch protection updated!`);
-  }
-
-  async updatePublicBranchProtection(owner: string, repoName: string, branchName: string): Promise<void> {
-    console.log('Updating public branch protection...');
-    const updateBranchProtectionPayload: UpdateBranchProtectionPayload = defaultBranchProtectionPublicConfig();
-    await this.githubApi.updateBranchProtection(owner, repoName, branchName, updateBranchProtectionPayload);
-    console.log(`Branch protection updated!`);
   }
 
   async getBranchRef(owner: string, repoName: string, branchName: string): Promise<string> {
@@ -88,12 +67,6 @@ export class RepoUtils {
     const branches = await this.githubApi.listBranches(owner, repoName);
     const hasBranch = branches.find((branch) => branch.name == branchName) != undefined;
     return hasBranch;
-  }
-
-  async requireSignature(owner: string, repoName: string, branchName: string): Promise<void> {
-    console.log(`Enabling signature requirement for ${branchName} branch...`);
-    await this.githubApi.requireSignature(owner, repoName, branchName);
-    console.log(`Signature requirement for ${branchName} branch enabled!`);
   }
 
   async addAutolink(owner: string, repoName: string, linearOrg: string, projectCode: string): Promise<void> {

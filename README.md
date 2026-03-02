@@ -27,21 +27,8 @@ This guide is aimed at end users within your organization. If you're interested 
 - [✓] Disable Downloads
 - [✓] Disable Wiki
 - [✓] MIT is the default license
-- [✓] Main branch protection
-  - [✓] Enable "Require a pull request before merging"
-  - [✓] Change "Require approvals" to 2
-  - [✓] Enable "Dismiss stale pull request approvals when new commits are pushed"
-  - [✓] Disable "Require review from Code Owners"
-  - [✓] Enable "Require status checks to pass before merging"
-  - [✓] Enable "Require branches to be up to date before merging"
-  - [✓] Enable "Require signed commits"
-- [✓] Dev branch protection
-  - [✓] Enable "Require a pull request before merging"
-  - [✓] Change "Require approvals" to 1
-  - [✓] Enable "Dismiss stale pull request approvals when new commits are pushed"
-  - [✓] Enable "Require status checks to pass before merging"
-  - [✓] Enable "Require branches to be up to date before merging"
-  - [✓] Enable "Require signed commits"
+
+> **Note:** Branch protection rules (e.g. required reviews, status checks, signed commits) are now managed via organization rulesets and are no longer applied per-repository by this tool.
 
 ## Repo Doctor
 

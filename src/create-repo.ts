@@ -31,8 +31,9 @@ const createRepo = async () => {
       await repoUtils.createRepo(owner, repo, '');
     }
 
-    // Check or create main branch
-    await repoUtils.checkBranchExistsOrCreate(owner, repo, 'main');
+    // Ensure both dev and main branches exist
+    await repoUtils.checkBranchExistsOrCreate(owner, repo, 'dev');
+    await repoUtils.checkBranchExistsOrCreate(owner, repo, 'main', 'dev');
 
     if (projectCode !== '') {
       if (linearOrg === '') {
@@ -54,13 +55,7 @@ const createRepo = async () => {
         await repoUtils.addTeamAccess(owner, repo, key, value);
       }
     }
-    await repoUtils.checkBranchExistsOrCreate(owner, repo, 'dev', 'main');
     await repoUtils.updateRepo(owner, repo, '');
-    await repoUtils.updateBranchProtection(owner, repo, 'main', true);
-    await repoUtils.requireSignature(owner, repo, 'main');
-    await repoUtils.updateBranchProtection(owner, repo, 'dev', false);
-    await repoUtils.requireSignature(owner, repo, 'dev');
-
     repoCheckers.runPostCreationChecks();
 
     console.log(`Link to the repo https://github.com/${owner}/${repo}`);
