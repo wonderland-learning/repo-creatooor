@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { GithubApi } from './api/github-api';
 import { notifyDiscord } from './utils/discord';
 import { getEnvVariable, getEnvVariableOrEmpty } from './utils/env';
@@ -46,9 +47,9 @@ const createRepo = async () => {
     for (const [key, value] of Object.entries(defaultTeamRepoPermissionsConfig())) {
       try {
         await repoUtils.addTeamAccess(owner, repo, key, value);
-      } catch (error: any) {
+      } catch (error: unknown) {
         // if the error is not related to the team not existing, throw it back
-        if (error.response?.status !== 404) throw error;
+        if (!axios.isAxiosError(error) || error.response?.status !== 404) throw error;
         // otherwise, create the team and try again
         console.log(`team ${key} does not exist, creating it`);
         await githubApi.createTeam(owner, key);
