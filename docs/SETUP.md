@@ -16,7 +16,7 @@ Please refer to the [official documentation](https://docs.github.com/en/apps/cre
 
 - Navigate to the top right corner, click on your profile picture and then navigate to 'your organizations'
 
-![opeining the right sidebar](./resources/app-creation-1.png)
+![opening the right sidebar](./resources/app-creation-1.png)
 
 - Then, go to 'settings' on your chosen organization
 
@@ -48,7 +48,7 @@ Please refer to the [official documentation](https://docs.github.com/en/apps/cre
     - Administration: read and write
     - Contents: read and write
   - Organization permissions
-    - Members: read-only, or read-write if you want it to be able to create teams defined in `src/config.ts` for you.
+    - Members: read-only, or read-write if you want it to be able to create teams defined in `src/config/default.ts` for you.
 
 ![](./resources/app-creation-8.png)
 
@@ -56,7 +56,7 @@ Please refer to the [official documentation](https://docs.github.com/en/apps/cre
 
 ![](./resources/app-creation-9.png)
 
-- Afer this you'll be redirected to the app's 'About' page. From here you should: - Save the 'App ID' for future use. - Generate a private key for the app. This will be done client'side and saved as a `.pem` file in your browser's downloads. Save it for future use.
+- After this you'll be redirected to the app's 'About' page. From here you should: - Save the 'App ID' for future use. - Generate a private key for the app. This will be done client'side and saved as a `.pem` file in your browser's downloads. Save it for future use.
   ![](./resources/app-creation-10.png)
 
 - Then, you can finally install the newly-created app in your organization!
@@ -70,7 +70,7 @@ Please refer to the [official documentation](https://docs.github.com/en/apps/cre
 
 ### Configuring the action
 
-You should make the following secrets and variables avialable to the workflows, by configuring them as such in your forked repository:
+You should make the following secrets and variables available to the workflows, by configuring them as such in your forked repository:
 
 #### Variables
 
